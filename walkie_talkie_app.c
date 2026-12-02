@@ -14,7 +14,7 @@
 #define SUBGHZ_FREQUENCY_STEP 10000
 #define SUBGHZ_DEVICE_NAME    "cc1101_int"
 
-#define FRS_NUM_CHANNELS    22
+#define FRS_NUM_CHANNELS    16
 #define FRS_NUM_SUBCHANNELS 38
 
 // Ticks (at ~10ms each) to hold on an active channel before auto-resuming scan
@@ -25,11 +25,23 @@
 
 
 static const uint32_t frs_frequencies[FRS_NUM_CHANNELS] = {
-    462562500, 462587500, 462612500, 462637500, 462662500,
-    462687500, 462712500, 467562500, 467587500, 467612500,
-    467637500, 467662500, 467687500, 467712500, 462550000,
-    462575000, 462600000, 462625000, 462650000, 462675000,
-    462700000, 462725000};
+    446006250,  // Channel 1
+    446018750,  // Channel 2
+    446031250,  // Channel 3
+    446043750,  // Channel 4
+    446056250,  // Channel 5
+    446068750,  // Channel 6
+    446081250,  // Channel 7
+    446093750,  // Channel 8
+    446106250,  // Channel 9
+    446118750,  // Channel 10
+    446131250,  // Channel 11
+    446143750,  // Channel 12
+    446156250,  // Channel 13
+    446168750,  // Channel 14
+    446181250,  // Channel 15
+    446193750   // Channel 16
+};
 
 typedef enum {
     ScanDirectionUp,
