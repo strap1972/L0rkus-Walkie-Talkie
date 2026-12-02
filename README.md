@@ -1,76 +1,133 @@
-# Walkie Talkie — FRS Channel Scanner for Flipper Zero
+# L0rkus Walkie Talkie — PMR446 Channel Scanner for Flipper Zero
 
-> **Audio limitation:** The CC1101 data mirror is a digital receive-data stream, not
-> demodulated analog voice. Treat this app as a channel activity/RSSI scanner unless
-> external demodulation hardware is added; speaker output is not reliable FRS voice.
+A receive-only PMR446 channel scanner for the Flipper Zero, adapted from the original Walkie Talkie application by coolshrimp.
 
-📻 Listen in on FRS walkie-talkie channels with your Flipper Zero. Tunes the built-in CC1101 radio to the 22 standard FRS channels and plays whatever it hears through the speaker, with auto-squelch and a channel scanner.
+This European edition replaces the 22 American FRS channels with the 16 European PMR446 channels, using the Flipper Zero's built-in CC1101 radio.
 
-> **Receive-only.** This app does not transmit, and it does not decode CTCSS/DCS — subchannel numbers are labels for matching your handheld radio's display, not a privacy-code filter.
+> **Receive-only:** This application does not transmit.
 >
-> It also cannot play FM broadcast radio; those frequencies are outside the CC1101's supported bands.
+> **Audio limitation:** The CC1101 provides a digital receive-data stream rather than demodulated analog voice. This application should primarily be used as a channel activity and RSSI scanner.
+>
+> Subchannel numbers are reference labels only. CTCSS/DCS decoding is not supported.
 
 ## ✨ Features
 
-- All 22 standard FRS channels (462/467 MHz) with a scrollable channel list
-- Channel scanner: scans up or down, pauses automatically when a signal is detected, and resumes after the transmission ends
-- Auto-squelch with adjustable sensitivity (or turn it off to hear raw static)
-- Live RSSI readout with a 5-bar signal-strength meter
-- Subchannel (privacy-code) labels 1–38 for quick reference
+- All 16 European PMR446 channels (446 MHz)
+- Scrollable channel list
+- Automatic channel scanning in both directions
+- Automatic pause when signal activity is detected
+- Automatic scanning resume after signal activity ends
+- Adjustable auto-squelch sensitivity
+- Live RSSI readout
+- 5-bar signal strength indicator
+- 38 subchannel reference labels
+- No external radio module required
+- Receive-only operation
 
-## 📸 Screenshots
+## 📡 PMR446 Frequencies
 
-| Listen Now | Settings |
-|---|---|
-| ![Listen Now screen](screenshots/Screenshot1.png) | ![Settings screen](screenshots/Screenshot2.png) |
-
-| FRS Channel List | About |
-|---|---|
-| ![FRS channel list](screenshots/Screenshot3.png) | ![About screen](screenshots/Screenshot4.png) |
+| Channel | Frequency (MHz) |
+|---:|---:|
+| 1 | 446.00625 |
+| 2 | 446.01875 |
+| 3 | 446.03125 |
+| 4 | 446.04375 |
+| 5 | 446.05625 |
+| 6 | 446.06875 |
+| 7 | 446.08125 |
+| 8 | 446.09375 |
+| 9 | 446.10625 |
+| 10 | 446.11875 |
+| 11 | 446.13125 |
+| 12 | 446.14375 |
+| 13 | 446.15625 |
+| 14 | 446.16875 |
+| 15 | 446.18125 |
+| 16 | 446.19375 |
 
 ## 🎛️ Controls
 
-### Listen Now (main screen)
+### Listen Now
 
 | Button | Short press | Long press |
 |---|---|---|
-| Up / Down | Channel up / down | Squelch sensitivity + / − |
-| Left / Right | Subchannel − / + (0 = none) | Scan direction down / up |
-| OK | Mute / unmute | Start, resume, or stop scanning |
-| Back | Open menu | Exit app |
+| Up / Down | Change channel | Adjust squelch sensitivity |
+| Left / Right | Change subchannel (0 = none) | Set scan direction |
+| OK | Mute / unmute | Start, resume or stop scanning |
+| Back | Open menu | Exit application |
 
-### Menu / FRS List / Settings
+### Menu / Channel List / Settings
 
 | Button | Action |
 |---|---|
 | Up / Down | Move cursor |
-| OK | Select (in FRS List: tune to the highlighted channel) |
-| Left / Right | Settings: toggle Auto-Squelch or adjust sensitivity |
-| Back | Back to previous screen (long press exits the app) |
+| OK | Select or tune to channel |
+| Left / Right | Toggle auto-squelch or adjust sensitivity |
+| Back | Return to previous screen (long press exits the application) |
 
-## 🔧 Building from source
+## 🔧 Building from Source
 
-Requires [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) (micro Flipper Build Tool):
+### Using Flipper FAP Studio
+
+1. Clone this repository.
+2. Open the project folder in Visual Studio Code.
+3. Open the Flipper FAP Studio extension.
+4. Select the application and appropriate firmware SDK.
+5. Click **Build .fap** to compile.
+6. Connect your Flipper Zero via USB.
+7. Click **Build + Launch on Flipper** to install and run the application.
+
+### Using uFBT
+
+The application can also be compiled using [uFBT](https://github.com/flipperdevices/flipperzero-ufbt) from the project directory:
 
 ```sh
-pip install ufbt
-cd Walkie_Talkie
-ufbt          # builds walkie_talkie.fap into dist/
-ufbt launch   # builds, installs to a connected Flipper, and runs it
+ufbt
 ```
 
-## 📦 Installing a release
+To build, install and launch the application on a connected Flipper Zero:
 
-Copy `walkie_talkie.fap` to your Flipper's SD card under `apps/Sub-GHz/`, then launch it from **Apps → Sub-GHz → Walkie Talkie**.
+```sh
+ufbt launch
+```
 
-## ⚖️ Legal note
+### Tested Environment
 
-Receiving FRS transmissions is legal in most jurisdictions, but laws vary — check your local regulations. This app never transmits.
+| Component | Version |
+|---|---|
+| Device | Flipper Zero |
+| Firmware | Momentum Dev |
+| Firmware build | d3f89dfe |
+| uFBT | 0.2.6 |
+| IDE | Visual Studio Code |
+| Build frontend | Flipper FAP Studio |
 
-## 🤔 To do
+Compatibility with other firmware versions has not yet been verified.
 
-- Consider a custom radio preset to improve audio quality
+## 📦 Installation
 
-## 👤 Author
+Copy the compiled `walkie_talkie.fap` file to the following directory on your Flipper Zero SD card:
 
-Made by **coolshrimp** (Coolshrimp Modz)
+`apps/Sub-GHz/`
+
+Launch the application from the Sub-GHz applications menu.
+
+## ⚖️ Legal Notice
+
+This application is receive-only and does not transmit. Users are responsible for complying with local radio reception and privacy regulations.
+
+## 👤 Credits
+
+- **coolshrimp (Coolshrimp Modz)** — Original application and development.
+- **strap1972** — European PMR446 adaptation.
+
+Original project:
+https://github.com/coolshrimp/flipperzero-walkie-talkie
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+Original copyright (c) 2026 Coolshrimp Modz.
+
+See the [LICENSE](LICENSE) file for details.
