@@ -187,11 +187,11 @@ static void walkie_talkie_draw_callback(Canvas* canvas, void* context) {
             canvas_draw_str_aligned(canvas, 8, 54, AlignLeft, AlignTop, "  [< >] adjust  [OK] reset");
         }
     } else if(app->page == WalkieTalkiePageAbout) {
-        canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignTop, "About");
-        canvas_draw_str_aligned(canvas, 64, 20, AlignCenter, AlignTop, "FRS Channel Monitor");
-        canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignTop, "Subchannels are labels");
-        canvas_draw_str_aligned(canvas, 64, 40, AlignCenter, AlignTop, "No CTCSS/DCS decode");
-        canvas_draw_str_aligned(canvas, 64, 50, AlignCenter, AlignTop, "by coolshrimp");
+        canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignTop, "L0rkus Walkie Talkie");
+        canvas_draw_str_aligned(canvas, 64, 20, AlignCenter, AlignTop, "PMR446 Monitor v1.0");
+        canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignTop, "No CTCSS/DCS decode");
+        canvas_draw_str_aligned(canvas, 64, 40, AlignCenter, AlignTop, "Original: coolshrimp");
+        canvas_draw_str_aligned(canvas, 64, 50, AlignCenter, AlignTop, "EU mod: strap1972");
     } else if(app->page == WalkieTalkiePageFrsList) {
         canvas_draw_line(canvas, 0, 9, 127, 9);
 
