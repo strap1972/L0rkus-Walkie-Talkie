@@ -106,7 +106,7 @@ Compatibility with other firmware versions has not yet been verified.
 
 ## 📦 Installation
 
-Copy the compiled `walkie_talkie.fap` file to the following directory on your Flipper Zero SD card:
+Copy the compiled `l0rkus_walkie_talkie.fap` file to the following directory on your Flipper Zero SD card:
 
 `apps/Sub-GHz/`
 
