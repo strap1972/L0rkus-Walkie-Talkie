@@ -14,8 +14,8 @@
 #define SUBGHZ_FREQUENCY_STEP 10000
 #define SUBGHZ_DEVICE_NAME    "cc1101_int"
 
-#define FRS_NUM_CHANNELS    16
-#define FRS_NUM_SUBCHANNELS 38
+#define PMR446_NUM_CHANNELS    16
+#define PMR446_NUM_SUBCHANNELS 38
 
 // Ticks (at ~10ms each) to hold on an active channel before auto-resuming scan
 #define SCAN_HOLD_TICKS       50
@@ -24,7 +24,7 @@
 #define SQUELCH_LEVEL_DEFAULT -68.0f
 
 
-static const uint32_t frs_frequencies[FRS_NUM_CHANNELS] = {
+static const uint32_t pmr446_frequencies[PMR446_NUM_CHANNELS] = {
     446006250,  // Channel 1
     446018750,  // Channel 2
     446031250,  // Channel 3
@@ -53,7 +53,7 @@ typedef enum {
     WalkieTalkiePageListenNow,
     WalkieTalkiePageSettings,
     WalkieTalkiePageAbout,
-    WalkieTalkiePageFrsList,
+    WalkieTalkiePagePmrList,
 } WalkieTalkiePage;
 
 typedef struct {
@@ -69,7 +69,7 @@ typedef struct {
     bool scanning;
     ScanDirection scan_direction;
     WalkieTalkiePage page;
-    uint32_t frs_list_index;
+    uint32_t pmr_list_index;
     uint32_t menu_index;
     uint32_t settings_cursor;
     const SubGhzDevice* radio_device;
@@ -118,7 +118,7 @@ static void walkie_talkie_draw_callback(Canvas* canvas, void* context) {
     canvas_set_font(canvas, FontSecondary);
     if(app->page == WalkieTalkiePageMenu) {
         canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignTop, "Menu");
-        const char* items[] = {"Listen Now", "Settings", "FRS List", "About"};
+        const char* items[] = {"Listen Now", "Settings", "PMR List", "About"};
         for(uint32_t i = 0; i < 4; i++) {
             char line[20];
             snprintf(line, sizeof(line), "%c %s", (i == app->menu_index) ? '>' : ' ', items[i]);
@@ -192,12 +192,12 @@ static void walkie_talkie_draw_callback(Canvas* canvas, void* context) {
         canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignTop, "No CTCSS/DCS decode");
         canvas_draw_str_aligned(canvas, 64, 40, AlignCenter, AlignTop, "Original: coolshrimp");
         canvas_draw_str_aligned(canvas, 64, 50, AlignCenter, AlignTop, "EU mod: strap1972");
-    } else if(app->page == WalkieTalkiePageFrsList) {
+    } else if(app->page == WalkieTalkiePagePmrList) {
         canvas_draw_line(canvas, 0, 9, 127, 9);
 
         // Scroll window: show 5 rows fitting below the header line
-        uint32_t total = FRS_NUM_CHANNELS;
-        uint32_t sel = app->frs_list_index;
+        uint32_t total = PMR446_NUM_CHANNELS;
+        uint32_t sel = app->pmr_list_index;
         uint32_t start = (sel >= 2) ? sel - 2 : 0;
         if(start + 5 > total) start = (total >= 5) ? total - 5 : 0;
 
@@ -205,7 +205,7 @@ static void walkie_talkie_draw_callback(Canvas* canvas, void* context) {
             uint32_t idx = start + i;
             if(idx >= total) break;
 
-            uint32_t freq_hz = frs_frequencies[idx];
+            uint32_t freq_hz = pmr446_frequencies[idx];
             uint32_t mhz = freq_hz / 1000000;
             uint32_t khz = (freq_hz % 1000000) / 1000;
             int row_y = 11 + (int)(i * 10);
@@ -349,12 +349,12 @@ static void walkie_talkie_process_scanning(WalkieTalkieApp* app) {
 
     // Advance to next channel in the selected direction
     if(app->scan_direction == ScanDirectionUp) {
-        app->current_channel = (app->current_channel + 1) % FRS_NUM_CHANNELS;
+        app->current_channel = (app->current_channel + 1) % PMR446_NUM_CHANNELS;
     } else {
         app->current_channel =
-            (app->current_channel > 0) ? app->current_channel - 1 : FRS_NUM_CHANNELS - 1;
+            (app->current_channel > 0) ? app->current_channel - 1 : PMR446_NUM_CHANNELS - 1;
     }
-    walkie_talkie_set_frequency(app, frs_frequencies[app->current_channel]);
+    walkie_talkie_set_frequency(app, pmr446_frequencies[app->current_channel]);
 }
 
 WalkieTalkieApp* walkie_talkie_app_alloc() {
@@ -368,7 +368,7 @@ WalkieTalkieApp* walkie_talkie_app_alloc() {
     app->current_channel = 0;
     app->current_subchannel = 0;
     app->mute = false;
-    app->frequency = frs_frequencies[0];
+    app->frequency = pmr446_frequencies[0];
     app->rssi = -100.0f;
     app->scanning = false;
     app->scan_direction = ScanDirectionUp;
@@ -380,7 +380,7 @@ WalkieTalkieApp* walkie_talkie_app_alloc() {
     app->auto_squelch = true;
     app->squelch_level = SQUELCH_LEVEL_DEFAULT;
     app->page = WalkieTalkiePageListenNow;
-    app->frs_list_index = 0;
+    app->pmr_list_index = 0;
     app->menu_index = 0;
     app->settings_cursor = 0;
     app->radio_device = NULL;
@@ -443,14 +443,14 @@ int32_t walkie_talkie_app(void* p) {
                     if(app->page == WalkieTalkiePageMenu) {
                         if(app->menu_index == 0) app->page = WalkieTalkiePageListenNow;
                         else if(app->menu_index == 1) app->page = WalkieTalkiePageSettings;
-                        else if(app->menu_index == 2) app->page = WalkieTalkiePageFrsList;
+                        else if(app->menu_index == 2) app->page = WalkieTalkiePagePmrList;
                         else if(app->menu_index == 3) app->page = WalkieTalkiePageAbout;
-                    } else if(app->page == WalkieTalkiePageFrsList) {
+                    } else if(app->page == WalkieTalkiePagePmrList) {
                         // Tune to the highlighted channel
-                        app->current_channel = app->frs_list_index;
+                        app->current_channel = app->pmr_list_index;
                         app->scanning = false;
                         app->scan_paused = false;
-                        walkie_talkie_set_frequency(app, frs_frequencies[app->current_channel]);
+                        walkie_talkie_set_frequency(app, pmr446_frequencies[app->current_channel]);
                         app->page = WalkieTalkiePageListenNow;
                     } else if(
                         app->page == WalkieTalkiePageSettings &&
@@ -467,32 +467,32 @@ int32_t walkie_talkie_app(void* p) {
                         if(app->menu_index > 0) app->menu_index--;
                     } else if(app->page == WalkieTalkiePageSettings) {
                         if(app->settings_cursor > 0) app->settings_cursor--;
-                    } else if(app->page == WalkieTalkiePageFrsList) {
-                        if(app->frs_list_index > 0) app->frs_list_index--;
+                    } else if(app->page == WalkieTalkiePagePmrList) {
+                        if(app->pmr_list_index > 0) app->pmr_list_index--;
                     } else {
                         // Channel up
                         app->current_channel =
-                            (app->current_channel < FRS_NUM_CHANNELS - 1) ?
+                            (app->current_channel < PMR446_NUM_CHANNELS - 1) ?
                                 app->current_channel + 1 : 0;
                         app->scanning = false;
                         app->scan_paused = false;
-                        walkie_talkie_set_frequency(app, frs_frequencies[app->current_channel]);
+                        walkie_talkie_set_frequency(app, pmr446_frequencies[app->current_channel]);
                     }
                 } else if(event.key == InputKeyDown) {
                     if(app->page == WalkieTalkiePageMenu) {
                         if(app->menu_index < 3) app->menu_index++;
                     } else if(app->page == WalkieTalkiePageSettings) {
                         if(app->auto_squelch && app->settings_cursor < 1) app->settings_cursor++;
-                    } else if(app->page == WalkieTalkiePageFrsList) {
-                        if(app->frs_list_index < FRS_NUM_CHANNELS - 1) app->frs_list_index++;
+                    } else if(app->page == WalkieTalkiePagePmrList) {
+                        if(app->pmr_list_index < PMR446_NUM_CHANNELS - 1) app->pmr_list_index++;
                     } else {
                         // Channel down
                         app->current_channel =
                             (app->current_channel > 0) ?
-                                app->current_channel - 1 : FRS_NUM_CHANNELS - 1;
+                                app->current_channel - 1 : PMR446_NUM_CHANNELS - 1;
                         app->scanning = false;
                         app->scan_paused = false;
-                        walkie_talkie_set_frequency(app, frs_frequencies[app->current_channel]);
+                        walkie_talkie_set_frequency(app, pmr446_frequencies[app->current_channel]);
                     }
                 } else if(event.key == InputKeyLeft) {
                     if(app->page == WalkieTalkiePageSettings) {
@@ -503,7 +503,7 @@ int32_t walkie_talkie_app(void* p) {
                             if(app->squelch_level > -120.0f) app->squelch_level -= 1.0f;
                         }
                     } else if(
-                        app->page != WalkieTalkiePageFrsList &&
+                        app->page != WalkieTalkiePagePmrList &&
                         app->page != WalkieTalkiePageMenu) {
                         if(app->current_subchannel > 0) app->current_subchannel--;
                     }
@@ -516,9 +516,9 @@ int32_t walkie_talkie_app(void* p) {
                             if(app->squelch_level < -30.0f) app->squelch_level += 1.0f;
                         }
                     } else if(
-                        app->page != WalkieTalkiePageFrsList &&
+                        app->page != WalkieTalkiePagePmrList &&
                         app->page != WalkieTalkiePageMenu) {
-                        if(app->current_subchannel < FRS_NUM_SUBCHANNELS)
+                        if(app->current_subchannel < PMR446_NUM_SUBCHANNELS)
                             app->current_subchannel++;
                     }
                 } else if(event.key == InputKeyBack) {
